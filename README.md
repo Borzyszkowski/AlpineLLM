@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-<a href="https://huggingfo/spaces/Borzyszkowski/AlpineLLM-App">
+<a href="https://huggingface.co/spaces/Borzyszkowski/AlpineLLM-App">
     <img src="https://img.shields.io/badge/⛏️%20AlpineLLM%20Live%20Demo-gray?style=flat" alt="AlpineLLM Live Demo">
     </a>
 
