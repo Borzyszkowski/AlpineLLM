@@ -11,6 +11,16 @@
     </h4>  
 </p>
 
+<p align="center">
+<a href="https://huggingfo/spaces/Borzyszkowski/AlpineLLM-App">
+    <img src="https://img.shields.io/badge/⛏️%20AlpineLLM%20Live%20Demo-gray?style=flat" alt="AlpineLLM Live Demo">
+    </a>
+
+<a href="https://huggingface.co/Borzyszkowski/AlpineLLM-Tiny-10M-Base">
+    <img src="https://img.shields.io/badge/🤗%20AlpineLLM%20Model%20Page-gray?style=flat" alt="AlpineLLM Model Page">
+    </a>
+</p>
+
 <img src="assets/background_round.png" alt="AlpineLLM" style="border-radius: 15px;"/> 
 
 ## About AlpineLLM
@@ -25,8 +35,8 @@ Pre-trained model weights and an interactive live demo are available in the rela
 
 ### Related Repositories
 
-- [**🤗 AlpineLLM Model Page @ HuggingFace**](https://huggingface.co/Borzyszkowski/AlpineLLM-Tiny-10M-Base)
 - [**⛏️ AlpineLLM Live Demo @ HuggingFace Spaces**](https://huggingface.co/spaces/Borzyszkowski/AlpineLLM-App)
+- [**🤗 AlpineLLM Model Page @ HuggingFace**](https://huggingface.co/Borzyszkowski/AlpineLLM-Tiny-10M-Base)
 
 ### How to install?
 
