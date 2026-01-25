@@ -40,7 +40,7 @@ Pre-trained model weights and an interactive live demo are available in the rela
 
 ### How to install?
 
-The software has been tested on Ubuntu 20.04 with CUDA 12.2 and Python3.10.
+The software has been tested on Ubuntu 22.04 with CUDA 12.2 and Python3.10.
 
 Please use a Python virtual environment to install the dependencies:
     
