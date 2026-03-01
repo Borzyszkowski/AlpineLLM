@@ -58,8 +58,9 @@ class Trainer:
             self.get_model(self.cfg.load_weights_path)
 
         # load data for each subset (assuming it has been preprocessed)
-        self.ds_train, self.ds_test = self.load_data()
+        self.ds_train, self.ds_val, self.ds_test = self.load_data()
         self.test_iterator = iter(self.ds_test)
+        self.val_iterator = None if self.inference_only else iter(self.ds_val)
         self.train_iterator = None if self.inference_only else iter(self.ds_train)
 
     def fit(self):
@@ -133,7 +134,7 @@ class Trainer:
         for curr_iter in range(self.cfg.val_every_iteration):
 
             # Get the next batch of data (or restart if iterator is exhausted)
-            input_tensor, target_tensor = self.get_next_data_batch()
+            input_tensor, target_tensor = self.get_next_train_batch()
 
             # Create inputs for the neural network
             input_tensor = input_tensor.to(self.device)
@@ -188,7 +189,7 @@ class Trainer:
 
                 # Get the next batch of data (or restart if iterator is exhausted)
                 if ds_name == 'val':
-                    input_tensor, target_tensor = self.get_next_data_batch()
+                    input_tensor, target_tensor = self.get_next_val_batch()
                 elif 'test' in ds_name:
                     input_tensor, target_tensor = next(self.test_iterator)
 
@@ -344,43 +345,58 @@ class Trainer:
         return loss
 
     def load_data(self):
-        """ Loads train/test data using the pre-defined dataloader """
-        test_kwargs = {'num_workers': self.cfg.n_workers,
+        """ Loads train/val/test data using the pre-defined dataloader """
+        eval_kwargs = {'num_workers': self.cfg.n_workers,
                        'batch_size': self.hyperparam_cfg['batch_size'],
-                       'shuffle': False, 
+                       'shuffle': False,
                        'drop_last': False}
 
         # Load the test dataset
-        ds_test = DataloaderLLM(dataset_dir=self.cfg.dataset_dir, 
-                                data_split="test", 
-                                context_len=self.hyperparam_cfg['context_len'])    
-        ds_test = DataLoader(ds_test, **test_kwargs)
+        ds_test = DataloaderLLM(dataset_dir=self.cfg.dataset_dir,
+                                data_split="test",
+                                context_len=self.hyperparam_cfg['context_len'])
+        ds_test = DataLoader(ds_test, **eval_kwargs)
         logging.info(f'Dataset Test size: {len(ds_test.dataset)}')
 
         # For inference mode only, run evaluation on the test data
         if self.inference_only:
-            return None, ds_test
-        
+            return None, None, ds_test
+
+        # Load the validation dataset (used during training to monitor overfitting)
+        ds_val = DataloaderLLM(dataset_dir=self.cfg.dataset_dir,
+                               data_split="val",
+                               context_len=self.hyperparam_cfg['context_len'])
+        ds_val = DataLoader(ds_val, **eval_kwargs)
+        logging.info(f'Dataset Val size: {len(ds_val.dataset)}')
+
         train_kwargs = {'num_workers': self.cfg.n_workers,
                         'batch_size': self.hyperparam_cfg['batch_size'],
-                        'shuffle': True, 
+                        'shuffle': True,
                         'drop_last': False}
 
         # Load train data
-        ds_train = DataloaderLLM(dataset_dir=self.cfg.dataset_dir, 
+        ds_train = DataloaderLLM(dataset_dir=self.cfg.dataset_dir,
                                  data_split='train',
-                                 context_len=self.hyperparam_cfg['context_len'])    
+                                 context_len=self.hyperparam_cfg['context_len'])
         ds_train = DataLoader(ds_train, **train_kwargs)
         logging.info(f'Dataset Train size: {len(ds_train.dataset)}')
-        return ds_train, ds_test
+        return ds_train, ds_val, ds_test
 
-    def get_next_data_batch(self):
-        """ Retrieves the next batch from the infinite dataset iterator """
+    def get_next_train_batch(self):
+        """ Retrieves the next batch from the infinite train dataset iterator """
         try:
             return next(self.train_iterator)
         except StopIteration:
             self.train_iterator = iter(self.ds_train)
             return next(self.train_iterator)
+
+    def get_next_val_batch(self):
+        """ Retrieves the next batch from the infinite val dataset iterator """
+        try:
+            return next(self.val_iterator)
+        except StopIteration:
+            self.val_iterator = iter(self.ds_val)
+            return next(self.val_iterator)
             
     def create_loss_message(self, loss, it, ds_name):
         """ Generates and logs the loss message with given input parameters """

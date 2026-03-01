@@ -1,18 +1,10 @@
 """" Preprocess raw Shakespeare data for deep learning experiments """
 
-import glob
-import json
 import logging
-import numpy as np
 import os
-import random
 import torch
 
-from sklearn.model_selection import train_test_split
-from tqdm import tqdm
-
 from core.utils.utils import makepath
-from core.preprocessors.preprocessing_utils import np2torch, DotDict
 from core.preprocessors.tokenizers import CharacterLevelTokenizer
 
 
@@ -27,8 +19,8 @@ class PreprocessorShakespeare:
         logging.info(f'Starting data preprocessing for the file: {input_file}')
         data = self.data_preprocessing(input_file)
         
-        # split data into train, test, val subsets
-        splits = self.split_data(data, train_size=cfg.train_size, test_size=cfg.test_size)
+        # split data into train, val, test subsets
+        splits = self.split_data(data, train_size=cfg.train_size, val_size=cfg.val_size, test_size=cfg.test_size)
 
         # serialize the data splits into .pt files on disk
         self.export_data(splits)
@@ -53,22 +45,24 @@ class PreprocessorShakespeare:
         logging.debug(f"The first 1000 characters tokenized: \n {data[:1000]}")
         return data
             
-    def split_data(self, data, train_size=0.9, test_size=0.1):
-        """ Splits data into train/test sets """
-        assert int(round(train_size + test_size)) == 1, 'Wrong train/test ratio!'
+    def split_data(self, data, train_size=0.8, val_size=0.1, test_size=0.1):
+        """ Splits data into train/val/test sets """
+        assert abs(train_size + val_size + test_size - 1.0) < 1e-6, 'Split ratios must sum to 1!'
         logging.info(f'Number of all data samples (tokens): {len(data)}')
-        logging.info(f'Splitting data into train/test with ratio {train_size}/{test_size}')
+        logging.info(f'Splitting data into train/val/test with ratio {train_size}/{val_size}/{test_size}')
 
         # do not shuffle the data to keep consistency of text
         n = len(data)
         train_end = int(train_size * n)
-        
+        val_end = int((train_size + val_size) * n)
+
         splits = {
             'train': data[:train_end],
-            'test': data[train_end:]
+            'val': data[train_end:val_end],
+            'test': data[val_end:]
         }
 
-        logging.info(f'Splitted: {len(splits["train"])} train - {len(splits["test"])} test')
+        logging.info(f'Split: {len(splits["train"])} train - {len(splits["val"])} val - {len(splits["test"])} test')
         return splits
 
     def export_data(self, splits):

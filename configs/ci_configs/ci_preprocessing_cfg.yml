@@ -1,3 +1,4 @@
-# Using a very small test size for quick validation (e.g., 0.05% of the data)
+# Using a very small val / test size for CI/CD (e.g., 0.05% of the data)
 train_size: 0.9995  
-test_size: 0.0005   
+val_size: 0.0003   
+test_size: 0.0002   
