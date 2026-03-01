@@ -1,4 +1,4 @@
 # Using a very small val / test size for CI/CD (e.g., 0.05% of the data)
-train_size: 0.9995  
-val_size: 0.0003   
-test_size: 0.0002   
+train_size: 0.9990  
+val_size: 0.0005   
+test_size: 0.0005   
